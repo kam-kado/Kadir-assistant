@@ -1,1 +1,130 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kadir Assistant</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;min-height:100vh;
+background:radial-gradient(circle,#12364d,#020711 75%);
+color:#00eaff;font-family:Arial,sans-serif;
+display:flex;justify-content:center;align-items:center;
+padding:20px;
+}
+main{
+width:100%;max-width:500px;text-align:center;
+padding:25px;background:#071725;
+border:1px solid #00eaff;
+border-radius:25px;
+box-shadow:0 0 30px #00eaff44;
+}
+h1{letter-spacing:3px;text-shadow:0 0 15px #00eaff}
+.circle{
+width:160px;height:160px;border:3px solid #00eaff;
+border-radius:50%;margin:30px auto;
+display:grid;place-items:center;font-size:65px;
+box-shadow:0 0 30px #00eaff;
+animation:pulse 2s infinite;
+}
+@keyframes pulse{50%{box-shadow:0 0 55px #00eaff}}
+#status{color:#8defff}
+#chat{
+background:#020b13;color:white;padding:18px;
+border-radius:12px;min-height:85px;
+margin:20px 0;line-height:1.6;
+overflow-wrap:anywhere;
+}
+input{
+width:100%;padding:15px;border-radius:10px;
+border:1px solid #00eaff;background:#102536;
+color:white;font-size:16px;
+}
+button{
+padding:14px;margin:7px 3px;border:0;
+border-radius:10px;background:#00eaff;
+color:#001018;font-weight:bold;font-size:14px;
+}
+</style>
+</head>
+<body>
+<main>
+<h1>KADIR ASSISTANT</h1>
+<p>YOUR PERSONAL AI ASSISTANT</p>
+<div class="circle">◉</div>
+<p id="status">SYSTEM ONLINE</p>
+<div id="chat">KADIR: Привет! Я готов к работе.</div>
+<input id="message" placeholder="Напиши свою команду...">
+<br>
+<button onclick="sendMessage()">ОТПРАВИТЬ</button>
+<button onclick="listen()">🎙 МИКРОФОН</button>
+<button onclick="changeLang()">RU / EN</button>
+</main>
+<script>
+let lang="ru";
+
+function speak(t){
+if(!window.speechSynthesis)return;
+speechSynthesis.cancel();
+let s=new SpeechSynthesisUtterance(t);
+s.lang=lang==="ru"?"ru-RU":"en-US";
+speechSynthesis.speak(s);
+}
+
+function answer(t){
+document.getElementById("chat").textContent="KADIR: "+t;
+speak(t);
+}
+
+function sendMessage(){
+let el=document.getElementById("message");
+let q=el.value.trim().toLowerCase();
+if(!q)return;
+let a;
+
+if(/привет|здравствуй|hello|hi/.test(q))
+a=lang==="ru"?"Привет! Рад тебя видеть!":"Hello! Nice to see you!";
+else if(/время|час|time/.test(q))
+a=new Date().toLocaleTimeString(lang==="ru"?"ru-RU":"en-US");
+else if(/дата|число|date/.test(q))
+a=new Date().toLocaleDateString(lang==="ru"?"ru-RU":"en-US");
+else if(/как дела|how are you/.test(q))
+a=lang==="ru"?"У меня всё отлично!":"I am doing great!";
+else if(/пока|bye/.test(q))
+a=lang==="ru"?"До скорой встречи!":"Goodbye!";
+else
+a=lang==="ru"?"Я пока знаю только базовые команды. Скоро добавим настоящий ИИ!":"I only know basic commands for now. AI is coming soon!";
+
+answer(a);
+el.value="";
+}
+
+function listen(){
+let R=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!R){answer("Голосовой ввод недоступен в этом браузере. Используй текст.");return;}
+let r=new R();
+r.lang=lang==="ru"?"ru-RU":"en-US";
+r.onstart=()=>document.getElementById("status").textContent="СЛУШАЮ...";
+r.onresult=e=>{
+document.getElementById("message").value=e.results[0][0].transcript;
+sendMessage();
+};
+r.onerror=()=>document.getElementById("status").textContent="Ошибка микрофона";
+r.onend=()=>document.getElementById("status").textContent="SYSTEM ONLINE";
+r.start();
+}
+
+function changeLang(){
+lang=lang==="ru"?"en":"ru";
+answer(lang==="ru"?"Русский язык включён!":"English activated!");
+}
+
+document.getElementById("message").addEventListener("keydown",e=>{
+if(e.key==="Enter")sendMessage();
+});
+</script>
+</body>
+</html>
+
